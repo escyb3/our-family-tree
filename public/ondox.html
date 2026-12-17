@@ -233,7 +233,7 @@
                 <button type="button" onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600 transition-colors text-2xl font-bold leading-none">&times;</button>
             </div>
             <div class="relative flex-grow w-full bg-slate-50">
-                <iframe id="loginIframe" src="about:blank" onload="handleLoginIframeLoad(this)" title="כניסת משתמשים" class="w-full h-full border-0"></iframe>
+                <iframe id="loginIframe" src="about:blank" title="כניסת משתמשים" class="w-full h-full border-0"></iframe>
             </div>
         </div>
     </div>
@@ -923,12 +923,51 @@
             }
         };
 
+        // Attach load listener after handleLoginIframeLoad is defined
+        const loginIframeEl = document.getElementById('loginIframe');
+        if (loginIframeEl) {
+            loginIframeEl.addEventListener('load', function () {
+                handleLoginIframeLoad(this);
+            });
+        }
+
         // Also support explicit postMessage from login.html on successful login
         window.addEventListener('message', (event) => {
             if (event.data === 'loginSuccess' || (event.data && event.data.type === 'loginSuccess')) {
                 closeLoginModal();
                 window.location.reload();
             }
+        });
+
+        // Restore language selector functionality
+        const langSelector = document.getElementById('langSelector');
+        if (langSelector) {
+            const savedLang = localStorage.getItem('lang') || 'he';
+            previousSelectedLang = savedLang;
+            langSelector.value = savedLang;
+            updateContent(savedLang, globalIsLoggedIn, globalCurrentUser);
+
+            langSelector.addEventListener('change', (e) => {
+                const selectedLang = e.target.value;
+                if (selectedLang === 'rl') {
+                    if (!globalIsLoggedIn) {
+                        const texts = translations[previousSelectedLang] || translations.he;
+                        showToast(texts.notLoggedInRl, 'error');
+                        langSelector.value = previousSelectedLang;
+                        return;
+                    }
+                    openRequestModal();
+                    return;
+                }
+                previousSelectedLang = selectedLang;
+                localStorage.setItem('lang', selectedLang);
+                updateContent(selectedLang, globalIsLoggedIn, globalCurrentUser);
+            });
+        }
+
+        // Open login modal when clicking login links instead of navigating away
+        document.querySelectorAll('a[href="/login.html"]').forEach(link => {
+            link.addEventListener('click', openLoginModal);
         });
     </script>
 </body>
