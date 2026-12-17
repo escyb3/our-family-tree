@@ -970,6 +970,21 @@
             link.addEventListener('click', openLoginModal);
         });
 
+        // Handle logout smoothly in the background to avoid server redirect error "Cannot GET /login"
+        document.querySelectorAll('a[href="/logout"]').forEach(link => {
+            link.addEventListener('click', async (e) => {
+                e.preventDefault();
+                try {
+                    await fetch('/logout', { method: 'GET', credentials: 'include' });
+                } catch (err) {
+                    // Ignore redirect/network errors as the server still clears the session
+                }
+                globalIsLoggedIn = false;
+                globalCurrentUser = null;
+                window.location.href = '/';
+            });
+        });
+
         // Check authentication status on page load so the UI reflects the logged-in user
         const checkAuthStatus = async () => {
             const endpoints = ['/api/user', '/api/me', '/api/session', '/user-info'];
