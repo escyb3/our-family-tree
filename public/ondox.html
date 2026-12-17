@@ -223,26 +223,20 @@
         </div>
     </section>
 
-    <!-- Navigation Bar (Sticky glassmorphic container with horizontal-scroll guard) -->
-    <nav class="menu-bar bg-white/90 backdrop-blur-md border-b border-slate-100 sticky top-0 z-40 flex flex-wrap justify-center p-3 md:p-4 gap-2 md:gap-3 shadow-md rounded-b-2xl transition-all duration-300 max-w-6xl mx-auto w-[96%] mt-4">
-        <a id="menuHome" href="/" class="flex items-center gap-1.5 bg-blue-50 text-blue-900 font-semibold text-xs md:text-sm px-3.5 py-2.5 rounded-xl transition-all duration-200 hover:bg-blue-100 hover:scale-[1.03] shadow-sm">🏠 עמוד ראשי</a>
-        <a id="menuTree" href="/tree-viewer.html" class="flex items-center gap-1.5 bg-blue-50 text-blue-900 font-semibold text-xs md:text-sm px-3.5 py-2.5 rounded-xl transition-all duration-200 hover:bg-blue-100 hover:scale-[1.03] shadow-sm"><span>🧬</span> עץ המשפחה</a>
-        <a id="menuBooks" href="/book.html" class="flex items-center gap-1.5 bg-blue-50 text-blue-900 font-semibold text-xs md:text-sm px-3.5 py-2.5 rounded-xl transition-all duration-200 hover:bg-blue-100 hover:scale-[1.03] shadow-sm"><span>📖</span> ספר משפחתי</a>
-        <a id="menuChat" href="/chat.html" class="flex items-center gap-1.5 bg-blue-50 text-blue-900 font-semibold text-xs md:text-sm px-3.5 py-2.5 rounded-xl transition-all duration-200 hover:bg-blue-100 hover:scale-[1.03] shadow-sm"><span>🧑‍💻</span> צ'אט AI</a>
-        <a id="menuContact" href="/contact-ways.html" class="flex items-center gap-1.5 bg-blue-50 text-blue-900 font-semibold text-xs md:text-sm px-3.5 py-2.5 rounded-xl transition-all duration-200 hover:bg-blue-100 hover:scale-[1.03] shadow-sm"><span>📩</span> אמצעי תקשורת משפחתיים</a>
-        <a id="menuGallery" href="/gallery.html" class="flex items-center gap-1.5 bg-blue-50 text-blue-900 font-semibold text-xs md:text-sm px-3.5 py-2.5 rounded-xl transition-all duration-200 hover:bg-blue-100 hover:scale-[1.03] shadow-sm"><span>🖼️</span> גלריית תמונות</a>
-        <a id="menuMemorial" href="/memorial.html" class="flex items-center gap-1.5 bg-blue-50 text-blue-900 font-semibold text-xs md:text-sm px-3.5 py-2.5 rounded-xl transition-all duration-200 hover:bg-blue-100 hover:scale-[1.03] shadow-sm"><span>🕯️</span> קיר זיכרון</a>
-        <a id="menuTimeline" href="/timeline.html" class="flex items-center gap-1.5 bg-blue-50 text-blue-900 font-semibold text-xs md:text-sm px-3.5 py-2.5 rounded-xl transition-all duration-200 hover:bg-blue-100 hover:scale-[1.03] shadow-sm"><span>🗓️</span> ציר זמן</a>
-        <a id="menuCalendar" href="/calendar.html" class="flex items-center gap-1.5 bg-blue-50 text-blue-900 font-semibold text-xs md:text-sm px-3.5 py-2.5 rounded-xl transition-all duration-200 hover:bg-blue-100 hover:scale-[1.03] shadow-sm"><span>📆</span> לוח שנה</a>
-        <a id="menuForum" href="/forum.html" class="flex items-center gap-1.5 bg-blue-50 text-blue-900 font-semibold text-xs md:text-sm px-3.5 py-2.5 rounded-xl transition-all duration-200 hover:bg-blue-100 hover:scale-[1.03] shadow-sm"><span>👪</span> פורום משפחתי</a>
-        <a id="menuBio" href="/biographies.html" class="flex items-center gap-1.5 bg-blue-50 text-blue-900 font-semibold text-xs md:text-sm px-3.5 py-2.5 rounded-xl transition-all duration-200 hover:bg-blue-100 hover:scale-[1.03] shadow-sm"><span>📖</span> ביוגרפיות</a>
-        <a id="menuStats" href="/a.html" class="flex items-center gap-1.5 bg-blue-50 text-blue-900 font-semibold text-xs md:text-sm px-3.5 py-2.5 rounded-xl transition-all duration-200 hover:bg-blue-100 hover:scale-[1.03] shadow-sm"><span>📊</span> סטטיסטיקות</a>
-        <a id="menuUpdate" href="/update-request.html" class="flex items-center gap-1.5 bg-blue-50 text-blue-900 font-semibold text-xs md:text-sm px-3.5 py-2.5 rounded-xl transition-all duration-200 hover:bg-blue-100 hover:scale-[1.03] shadow-sm">עדכון פרטים</a>
-        <a id="menuMigration" href="/migration-map.html" class="flex items-center gap-1.5 bg-blue-50 text-blue-900 font-semibold text-xs md:text-sm px-3.5 py-2.5 rounded-xl transition-all duration-200 hover:bg-blue-100 hover:scale-[1.03] shadow-sm">מפת נדודים</a>
-        <a id="menuNewsletter" href="/newsletter.html" class="flex items-center gap-1.5 bg-blue-50 text-blue-900 font-semibold text-xs md:text-sm px-3.5 py-2.5 rounded-xl transition-all duration-200 hover:bg-blue-100 hover:scale-[1.03] shadow-sm"><span>📰</span> עלון</a>
-        <a id="menuLogin" href="/login.html" class="flex items-center gap-1.5 font-bold text-xs md:text-sm px-4 py-2.5 rounded-xl transition-all duration-200 shadow-md bg-blue-600 text-white hover:bg-blue-700 hover:scale-[1.03]"><span>🔐</span> כניסת משתמשים</a>
-        <a id="menuLogout" href="/logout" class="flex items-center gap-1.5 font-bold text-xs md:text-sm px-4 py-2.5 rounded-xl transition-all duration-200 shadow-md bg-rose-600 text-white hover:bg-rose-700 hover:scale-[1.03] hidden">התנתקות</a>
-    </nav>
+    <!-- Login Modal Container (Hidden by default) -->
+    <div id="loginModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[9500] flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full h-[80vh] max-h-[650px] shadow-2xl border border-slate-100 transform scale-95 transition-transform duration-300 flex flex-col overflow-hidden">
+            <div class="flex justify-between items-center px-6 py-4 border-b border-slate-100 shrink-0 bg-slate-50/80">
+                <h3 class="text-lg font-extrabold text-blue-950 flex items-center gap-2">
+                    <span>🔐</span> כניסת משתמשים
+                </h3>
+                <button type="button" onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600 transition-colors text-2xl font-bold leading-none">&times;</button>
+            </div>
+            <div class="relative flex-grow w-full bg-slate-50">
+                <iframe id="loginIframe" src="about:blank" title="כניסת משתמשים" class="w-full h-full border-0"></iframe>
+            </div>
+        </div>
+    </div>
 
     <!-- Main Content Container -->
     <main class="max-w-5xl w-[92%] mx-auto mt-6 flex-grow flex flex-col gap-6">
@@ -884,6 +878,35 @@
             }, 300);
         };
 
+        // Open Login Dialog Box
+        const openLoginModal = (e) => {
+            if (e) e.preventDefault();
+            const modal = document.getElementById("loginModal");
+            const iframe = document.getElementById("loginIframe");
+            if (!modal) return;
+            if (iframe && iframe.src !== window.location.origin + '/login.html') {
+                iframe.src = '/login.html';
+            }
+            modal.classList.remove("hidden");
+            setTimeout(() => {
+                modal.classList.remove("opacity-0");
+                modal.querySelector("div")?.classList.remove("scale-95");
+            }, 10);
+        };
+
+        // Close Login Dialog Box
+        const closeLoginModal = () => {
+            const modal = document.getElementById("loginModal");
+            const iframe = document.getElementById("loginIframe");
+            if (!modal) return;
+            modal.classList.add("opacity-0");
+            modal.querySelector("div")?.classList.add("scale-95");
+            setTimeout(() => {
+                modal.classList.add("hidden");
+                if (iframe) iframe.src = 'about:blank';
+            }, 300);
+        };
+
         const getLanguageRequests = () => {
             try {
                 return JSON.parse(localStorage.getItem("family_portal_lang_requests")) || [];
@@ -1072,6 +1095,15 @@
                     }
                 });
             }
+
+            // Intercept all login links to open the modal instead of navigating away
+            document.addEventListener('click', (event) => {
+                const loginLink = event.target.closest('a[href="/login.html"]');
+                if (loginLink) {
+                    event.preventDefault();
+                    openLoginModal(event);
+                }
+            });
 
             // Simulate server query details cleanly
             fetch("/api/user")
