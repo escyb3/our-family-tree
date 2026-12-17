@@ -233,7 +233,7 @@
                 <button type="button" onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600 transition-colors text-2xl font-bold leading-none">&times;</button>
             </div>
             <div class="relative flex-grow w-full bg-slate-50">
-                <iframe id="loginIframe" src="about:blank" title="כניסת משתמשים" class="w-full h-full border-0"></iframe>
+                <iframe id="loginIframe" src="about:blank" onload="handleLoginIframeLoad(this)" title="כניסת משתמשים" class="w-full h-full border-0"></iframe>
             </div>
         </div>
     </div>
@@ -907,329 +907,27 @@
             }, 300);
         };
 
-        const getLanguageRequests = () => {
+        // Detect when login.html redirects away after a successful login
+        const handleLoginIframeLoad = (iframe) => {
             try {
-                return JSON.parse(localStorage.getItem("family_portal_lang_requests")) || [];
+                const currentHref = iframe.contentWindow.location.href;
+                if (!currentHref || currentHref === 'about:blank') return;
+
+                // If the iframe navigated away from login.html, login succeeded -> close modal & reload page
+                if (!currentHref.toLowerCase().includes('login.html')) {
+                    closeLoginModal();
+                    window.location.reload();
+                }
             } catch (e) {
-                return [];
+                // Cross-origin restriction or navigation fallback: ignore silently
             }
         };
 
-        const saveLanguageRequest = (requests) => {
-            localStorage.setItem("family_portal_lang_requests", JSON.stringify(requests));
-        };
-
-        // Submit requested language and fire email to admin
-        const submitLanguageRequest = async () => {
-            const input = document.getElementById("requestedLangInput");
-            const currentLang = localStorage.getItem("lang") || "he";
-            const texts = translations[currentLang] || translations.he;
-            
-            if (!input || !input.value.trim()) {
-                showToast(texts.reqToastEmpty, "error");
-                return;
-            }
-
-            const requestedLanguageName = input.value.trim();
-            const username = globalCurrentUser ? globalCurrentUser.username : (texts.guest || "אורח");
-            const email = globalCurrentUser ? globalCurrentUser.email : "לא מוגדר";
-
-            const newRequest = {
-                id: Date.now(),
-                username: username,
-                email: email,
-                requestedLang: requestedLanguageName,
-                date: new Date().toLocaleDateString('he-IL')
-            };
-
-            // 1. שמירה מקומית עבור פאנל הניהול באתר
-            const requests = getLanguageRequests();
-            requests.push(newRequest);
-            saveLanguageRequest(requests);
-
-            // 2. בדיקה שהמייל אינו ברירת המחדל
-            if (ADMIN_EMAIL === "family.admin@example.com") {
-                showToast("נא לעדכן את ADMIN_EMAIL בקוד לכתובת המייל האמיתית שלך!", "error");
-                closeRequestModal();
-                renderLanguageRequests();
-                return;
-            }
-
-            // 3. שליחת מייל אוטומטית לכתובת המנהל דרך FormSubmit API
-            try {
-                const response = await fetch(`https://formsubmit.co/ajax/${ADMIN_EMAIL}`, {
-                    method: "POST",
-                    headers: { 
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        _subject: `🌐 בקשת שפה חדשה באתר המשפחה: ${requestedLanguageName}`,
-                        "שם המבקש": username,
-                        "אימייל המבקש": email,
-                        "השפה המבוקשת": requestedLanguageName,
-                        "תאריך הבקשה": newRequest.date
-                    })
-                });
-
-                const data = await response.json();
-                
-                // אם המייל עדיין לא הופעל ב-FormSubmit, נפתח טופס שליחה ישיר בטרם עת
-                if (data.success === "false" || data.message?.includes("activate")) {
-                    submitViaHiddenForm(ADMIN_EMAIL, username, email, requestedLanguageName, newRequest.date);
-                } else {
-                    showToast(texts.reqToastSuccess, "success");
-                }
-            } catch (err) {
-                // גיבוי: שליחה דרך טופס סמוי להפעלת FormSubmit בפעם הראשונה
-                submitViaHiddenForm(ADMIN_EMAIL, username, email, requestedLanguageName, newRequest.date);
-            }
-
-            closeRequestModal();
-            renderLanguageRequests();
-        };
-
-        // פונקציית גיבוי לשליחה ישירה אם זו הפעלת ניסיון ראשונה
-        const submitViaHiddenForm = (targetEmail, username, userEmail, langName, dateStr) => {
-            const form = document.createElement('form');
-            form.method = 'POST';
-            form.action = `https://formsubmit.co/${targetEmail}`;
-            form.target = '_blank';
-
-            const fields = {
-                _subject: `🌐 בקשת שפה חדשה באתר המשפחה: ${langName}`,
-                "שם המבקש": username,
-                "אימייל המבקש": userEmail,
-                "השפה המבוקשת": langName,
-                "תאריך הבקשה": dateStr
-            };
-
-            for (const key in fields) {
-                const input = document.createElement('input');
-                input.type = 'hidden';
-                input.name = key;
-                input.value = fields[key];
-                form.appendChild(input);
-            }
-
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
-            showToast("נפתח חלון לאישור מייל ראשוני ב-FormSubmit!", "success");
-        };
-
-        // Render Language requests for superadmin
-        const renderLanguageRequests = () => {
-            const tableBody = document.getElementById("requestsTableBody");
-            const emptyMsg = document.getElementById("emptyRequestsMessage");
-            const badge = document.getElementById("requestsCountBadge");
-            if (!tableBody) return;
-
-            const currentLang = localStorage.getItem("lang") || "he";
-            const activeTexts = translations[currentLang] || translations.he;
-
-            const requests = getLanguageRequests();
-            badge.textContent = `${requests.length} ${activeTexts.badgeRequests}`;
-
-            if (requests.length === 0) {
-                tableBody.innerHTML = "";
-                emptyMsg.textContent = activeTexts.tableEmpty;
-                emptyMsg.classList.remove("hidden");
-                return;
-            }
-
-            emptyMsg.classList.add("hidden");
-            tableBody.innerHTML = requests.map(req => `
-                <tr class="hover:bg-slate-900/40 transition-colors">
-                    <td class="p-3 font-semibold text-slate-100">${req.username}</td>
-                    <td class="p-3 text-slate-400">${req.email}</td>
-                    <td class="p-3 text-blue-400 font-bold">${req.requestedLang}</td>
-                    <td class="p-3 text-center">
-                        <button onclick="deleteLanguageRequest(${req.id})" class="bg-rose-500/10 hover:bg-rose-500 text-rose-500 hover:text-white border border-rose-500/20 px-3 py-1 rounded-xl font-semibold text-xs transition-all">
-                            ${activeTexts.tableDelete}
-                        </button>
-                    </td>
-                </tr>
-            `).join('');
-        };
-
-        const deleteLanguageRequest = async (id) => {
-            let requests = getLanguageRequests();
-            requests = requests.filter(req => req.id !== id);
-            saveLanguageRequest(requests);
-            
-            // Optional backend request
-            try {
-                await fetch(`/api/language-requests/${id}`, { method: 'DELETE' });
-            } catch (e) {}
-
-            renderLanguageRequests();
-            showToast("הבקשה טופלה ונמחקה בהצלחה!", "success");
-        };
-
-        document.addEventListener("DOMContentLoaded", () => {
-            const langSelector = document.getElementById("langSelector");
-            const logoutButton = document.getElementById('menuLogout');
-            let currentLang = localStorage.getItem("lang") || "he";
-            
-            // Set initial selector values
-            langSelector.value = currentLang;
-            previousSelectedLang = currentLang;
-
-            // Handle clean logout interactions
-            if (logoutButton) {
-                logoutButton.addEventListener('click', async (event) => {
-                    event.preventDefault();
-                    try {
-                        const response = await fetch('/api/logout', {
-                            method: 'POST'
-                        });
-                        if (response.ok) {
-                            window.location.href = '/'; 
-                        } else {
-                            showToast('שגיאה בתהליך ההתנתקות. נסה שנית.', 'error');
-                        }
-                    } catch (error) {
-                        console.error('Logout failed:', error);
-                        showToast('חיבור השרת נכשל במהלך ההתנתקות.', 'error');
-                    }
-                });
-            }
-
-            // Intercept all login links to open the modal instead of navigating away
-            document.addEventListener('click', (event) => {
-                const loginLink = event.target.closest('a[href="/login.html"]');
-                if (loginLink) {
-                    event.preventDefault();
-                    openLoginModal(event);
-                }
-            });
-
-            // Simulate server query details cleanly
-            fetch("/api/user")
-                .then(res => res.ok ? res.json() : Promise.reject("User not logged in"))
-                .then(data => {
-                    globalIsLoggedIn = true;
-                    globalCurrentUser = data.user;
-                    
-                    // TO TEST THE SUPERADMIN VIEW: Uncomment the line below to simulate superadmin locally
-                    // globalCurrentUser.role = "superadmin";
-
-                    updateContent(currentLang, true, globalCurrentUser);
-                })
-                .catch(error => {
-                    console.info("User session profile fetch complete (Unauthenticated guest active):", error);
-                    globalIsLoggedIn = false;
-                    globalCurrentUser = null;
-                    updateContent(currentLang, false, null);
-                });
-
-            // Handle language change actions
-            langSelector.addEventListener("change", (event) => {
-                const selectedValue = event.target.value;
-                const texts = translations[currentLang] || translations.he;
-
-                if (selectedValue === "rl") {
-                    if (globalIsLoggedIn) {
-                        openRequestModal();
-                    } else {
-                        showToast(texts.notLoggedInRl, "error");
-                        langSelector.value = previousSelectedLang;
-                    }
-                    return;
-                }
-
-                currentLang = selectedValue;
-                previousSelectedLang = currentLang;
-                localStorage.setItem("lang", currentLang);
-                
-                updateContent(currentLang, globalIsLoggedIn, globalCurrentUser);
-            });
-
-            // Live Multi-Language Interactive Search Engine
-            const searchInput = document.getElementById('search-input');
-            const searchResults = document.getElementById('results');
-
-            if (searchInput && searchResults) {
-                searchInput.addEventListener('input', (e) => {
-                    const query = e.target.value.trim().toLowerCase();
-                    if (!query) {
-                        searchResults.classList.add('hidden');
-                        searchResults.innerHTML = '';
-                        return;
-                    }
-
-                    const activeTexts = translations[currentLang] || translations.he;
-                    const searchableItems = [];
-
-                    // 1. Search site navigation links
-                    const menuLinks = [
-                        { id: 'menuHome', href: '/' },
-                        { id: 'menuTree', href: '/tree-viewer.html' },
-                        { id: 'menuBooks', href: '/book.html' },
-                        { id: 'menuChat', href: '/chat.html' },
-                        { id: 'menuContact', href: '/contact-ways.html' },
-                        { id: 'menuGallery', href: '/gallery.html' },
-                        { id: 'menuMemorial', href: '/memorial.html' },
-                        { id: 'menuTimeline', href: '/timeline.html' },
-                        { id: 'menuCalendar', href: '/calendar.html' },
-                        { id: 'menuForum', href: '/forum.html' },
-                        { id: 'menuBio', href: '/biographies.html' },
-                        { id: 'menuStats', href: '/a.html' },
-                        { id: 'menuUpdate', href: '/update-request.html' },
-                        { id: 'menuMigration', href: '/migration-map.html' },
-                        { id: 'menuNewsletter', href: '/newsletter.html' }
-                    ];
-
-                    menuLinks.forEach((item, idx) => {
-                        const title = activeTexts.menus[idx] || '';
-                        if (title.toLowerCase().includes(query)) {
-                            searchableItems.push({ title, href: item.href, tag: activeTexts.searchNavTag });
-                        }
-                    });
-
-                    // 2. Search features list
-                    activeTexts.features.forEach(feat => {
-                        if (feat.toLowerCase().includes(query)) {
-                            searchableItems.push({ title: feat, href: '#sectionTree', tag: activeTexts.searchFeatureTag });
-                        }
-                    });
-
-                    // 3. Search family surnames
-                    const familyNames = ["Ben Abou", "Elharrar", "Bromberg", "Malka", "Ben David", "Elook", "Barenbaum", "Fass", "Schneck", "Weinberger", "Leibner", "van der Velde", "Izaks", "בן אבו", "אלחרר", "מלכה", "בן דוד", "ברומברג", "ברנבאום"];
-                    familyNames.forEach(name => {
-                        if (name.toLowerCase().includes(query)) {
-                            searchableItems.push({ title: `${name}`, href: '/tree-viewer.html', tag: activeTexts.searchFamilyTag });
-                        }
-                    });
-
-                    // Render results
-                    if (searchableItems.length > 0) {
-                        searchResults.classList.remove('hidden');
-                        searchResults.innerHTML = searchableItems.slice(0, 6).map(item => `
-                            <li class="p-3 hover:bg-blue-50 border-b border-slate-100 last:border-0 cursor-pointer transition-colors">
-                                <a href="${item.href}" class="flex items-center justify-between text-slate-800 text-xs md:text-sm font-semibold">
-                                    <span>${item.title}</span>
-                                    <span class="text-[10px] bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full font-bold">${item.tag}</span>
-                                </a>
-                            </li>
-                        `).join('');
-                    } else {
-                        searchResults.classList.remove('hidden');
-                        searchResults.innerHTML = `
-                            <li class="p-4 text-center text-slate-400 text-xs font-medium">
-                                ${activeTexts.searchNoResults} "${query}"
-                            </li>
-                        `;
-                    }
-                });
-
-                // Hide search results dropdown on outside click
-                document.addEventListener('click', (e) => {
-                    if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
-                        searchResults.classList.add('hidden');
-                    }
-                });
+        // Also support explicit postMessage from login.html on successful login
+        window.addEventListener('message', (event) => {
+            if (event.data === 'loginSuccess' || (event.data && event.data.type === 'loginSuccess')) {
+                closeLoginModal();
+                window.location.reload();
             }
         });
     </script>
