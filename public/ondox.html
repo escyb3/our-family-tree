@@ -969,6 +969,35 @@
         document.querySelectorAll('a[href="/login.html"]').forEach(link => {
             link.addEventListener('click', openLoginModal);
         });
+
+        // Check authentication status on page load so the UI reflects the logged-in user
+        const checkAuthStatus = async () => {
+            const endpoints = ['/api/user', '/api/me', '/api/session', '/user-info'];
+            for (const url of endpoints) {
+                try {
+                    const res = await fetch(url, { credentials: 'include' });
+                    if (!res.ok) continue;
+                    const data = await res.json();
+                    const user = data.user || (data.username || data.email ? data : null);
+                    if (user) {
+                        globalIsLoggedIn = true;
+                        globalCurrentUser = user;
+                        const currentLang = localStorage.getItem('lang') || 'he';
+                        updateContent(currentLang, globalIsLoggedIn, globalCurrentUser);
+                        // Re-attach modal listener in case the profile div link was re-rendered
+                        document.querySelectorAll('a[href="/login.html"]').forEach(link => {
+                            link.removeEventListener('click', openLoginModal);
+                            link.addEventListener('click', openLoginModal);
+                        });
+                        return;
+                    }
+                } catch (e) {
+                    // Ignore and try next endpoint
+                }
+            }
+        };
+
+        checkAuthStatus();
     </script>
 </body>
 </html>
